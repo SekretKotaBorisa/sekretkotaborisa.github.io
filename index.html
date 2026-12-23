@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Архив военной техники</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1114;
+      --panel: #171a1f;
+      --panel-2: #1d2127;
+      --line: #2a2f37;
+      --line-strong: #3d444e;
+      --text: #d6d9de;
+      --text-dim: #8a919c;
+      --accent: #c9a227;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 0 20px 40px;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* === ШАПКА === */
+    header {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 34px 0 18px;
+      border-bottom: 1px solid var(--line-strong);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+    }
+    .brand h1 {
+      font-size: 26px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+    }
+    .brand .sub {
+      margin-top: 6px; font-size: 12px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim);
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .icon-btn, .bg-btn {
+      padding: 8px 12px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 2px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: border-color 0.2s, color 0.2s;
+      display: flex; align-items: center; justify-content: center;
+      min-width: 40px; height: 40px;
+    }
+    .icon-btn:hover, .bg-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* === ХЛЕБНЫЕ КРОШКИ === */
+    .breadcrumbs {
+      max-width: 1100px; margin: 14px auto 0; font-size: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .breadcrumbs span.sep { color: var(--line-strong); }
+    .breadcrumbs button {
+      background: none; border: none; color: var(--text-dim);
+      font-size: 12px; cursor: pointer; padding: 2px 0;
+      font-family: inherit; letter-spacing: inherit; text-transform: inherit;
+    }
+    .breadcrumbs button:hover { color: var(--accent); }
+    .breadcrumbs .current { color: var(--accent); }
+
+    /* === СПИСОК (горизонтальные строки) === */
+    .list {
+      margin-top: 28px;
+      border: 1px solid var(--line);
+    }
+
+    .row {
+      display: flex;
+      align-items: stretch;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 0.2s;
+      min-height: 84px;
+    }
+    .row:last-child { border-bottom: none; }
+    .row:hover { background: var(--panel-2); }
+
+    /* строка-флаг */
+    .row .row-img {
+      width: 140px;
+      flex-shrink: 0;
+      object-fit: cover;
+      display: block;
+      border-right: 1px solid var(--line);
+      filter: grayscale(25%) contrast(1.05);
+      transition: filter 0.2s;
+    }
+    .row:hover .row-img { filter: grayscale(0%) contrast(1.05); }
+
+    .row .row-label {
+      flex: 1;
+      display: flex; align-items: center;
+      padding: 0 20px;
+      font-size: 14px; font-weight: 600;
+      letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .row .row-label::after {
+      content: "→"; margin-left: auto;
+      color: var(--line-strong); font-weight: 400;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .row:hover .row-label::after { color: var(--accent); transform: translateX(4px); }
+
+    /* строка "Разное" */
+    .row.misc .row-label { color: var(--text-dim); }
+    .row.misc::before {
+      content: "—"; width: 140px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--line-strong); border-right: 1px solid var(--line);
+      font-size: 18px;
+    }
+    .row.misc:hover .row-label { color: var(--accent); }
+
+    /* строка рода войск (текстовая) */
+    .row.branch-row {
+      min-height: 64px;
+    }
+    .row.branch-row .row-label {
+      padding: 0 20px;
+      font-size: 13px;
+    }
+    .row.branch-row::before {
+      content: "▪"; width: 50px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--line-strong); border-right: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    /* строка техники */
+    .row.tech-row {
+      align-items: center;
+    }
+    .row.tech-row .tech-thumb {
+      width: 160px; height: 90px; object-fit: cover; flex-shrink: 0;
+      border-right: 1px solid var(--line);
+      cursor: zoom-in;
+      filter: saturate(90%);
+      transition: filter 0.2s;
+    }
+    .row.tech-row:hover .tech-thumb { filter: saturate(110%); }
+
+    .row.tech-row .tech-info {
+      flex: 1; padding: 12px 20px;
+      display: flex; flex-direction: column; justify-content: center;
+      gap: 4px;
+    }
+    .row.tech-row .tech-info h3 {
+      font-size: 14px; letter-spacing: 1px; text-transform: uppercase;
+    }
+    .row.tech-row .tech-info .desc {
+      font-size: 12px; color: var(--text-dim); line-height: 1.4;
+    }
+    .row.tech-row .tech-actions {
+      padding: 0 20px; flex-shrink: 0;
+    }
+    .download-btn {
+      display: inline-block; padding: 8px 14px;
+      background: transparent; color: var(--accent);
+      border: 1px solid var(--accent);
+      text-decoration: none; border-radius: 2px;
+      font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+      font-family: 'Consolas', monospace;
+      transition: background 0.2s, color 0.2s;
+      white-space: nowrap;
+    }
+    .download-btn:hover { background: var(--accent); color: var(--bg); }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    .screen-title {
+      text-align: left; margin-top: 24px; font-size: 16px;
+      font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+      padding-bottom: 10px; border-bottom: 1px solid var(--line);
+    }
+    .screen-title::before { content: "// "; color: var(--accent); }
+
+    .empty {
+      text-align: center; margin-top: 28px; padding: 46px;
+      border: 1px dashed var(--line-strong);
+      color: var(--text-dim); font-size: 12px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* === ПАНЕЛЬ НАСТРОЕК === */
+    .settings-panel {
+      position: fixed;
+      top: 0; right: 0;
+      height: 100vh;
+      width: 300px;
+      max-width: 85vw;
+      background: var(--panel);
+      border-left: 1px solid var(--line-strong);
+      z-index: 500;
+      transform: translateX(100%);
+      transition: transform 0.3s ease;
+      display: flex; flex-direction: column;
+      box-shadow: -10px 0 30px rgba(0,0,0,0.4);
+    }
+    .settings-panel.open { transform: translateX(0); }
+
+    .settings-head {
+      padding: 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .settings-head h2 {
+      font-size: 14px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--accent);
+    }
+    .settings-close {
+      background: none; border: 1px solid var(--line-strong);
+      color: var(--text); width: 34px; height: 34px;
+      cursor: pointer; font-size: 16px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .settings-close:hover { border-color: var(--accent); color: var(--accent); }
+
+    .settings-body { padding: 20px; overflow-y: auto; }
+
+    .settings-section { margin-bottom: 28px; }
+    .settings-section h3 {
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--text-dim); margin-bottom: 12px;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* язык */
+    .lang-switch { display: flex; gap: 8px; }
+    .lang-btn {
+      flex: 1; padding: 10px;
+      background: transparent; color: var(--text);
+      border: 1px solid var(--line-strong);
+      cursor: pointer; font-size: 13px;
+      letter-spacing: 1px; text-transform: uppercase;
+      transition: all 0.2s;
+    }
+    .lang-btn:hover { border-color: var(--accent); }
+    .lang-btn.active {
+      background: var(--accent); color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* палитра — 12 квадратиков */
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .swatch {
+      aspect-ratio: 1;
+      border-radius: 2px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+      position: relative;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+
+    /* затемнение под панелью */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 400;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    /* === ЛАЙТБОКС === */
+    .lightbox {
+      display: none; position: fixed; inset: 0;
+      background: rgba(8, 9, 11, 0.96);
+      z-index: 1000; align-items: center; justify-content: center;
+      flex-direction: column; padding: 60px 20px 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 90%; max-height: 70vh; object-fit: contain;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.7);
+      border: 1px solid #333;
+    }
+    .lightbox .lb-title {
+      color: #fff; font-size: 16px; font-weight: 600;
+      letter-spacing: 2px; text-transform: uppercase;
+      margin-top: 18px; text-align: center;
+    }
+    .lightbox .lb-desc {
+      color: #999; font-size: 13px; margin-top: 8px;
+      text-align: center; max-width: 600px;
+    }
+    .lightbox .lb-download {
+      margin-top: 18px; padding: 9px 22px;
+      background: transparent; color: var(--accent);
+      border: 1px solid var(--accent);
+      text-decoration: none; border-radius: 2px;
+      font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase;
+      font-family: 'Consolas', monospace;
+    }
+    .lightbox .lb-download:hover { background: var(--accent); color: #14161a; }
+    .lb-close {
+      position: absolute; top: 20px; right: 24px;
+      background: transparent; color: #fff;
+      border: 1px solid #444; width: 42px; height: 42px;
+      font-size: 18px; cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .lb-close:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-nav {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: transparent; color: #fff;
+      border: 1px solid #444; width: 46px; height: 46px;
+      font-size: 22px; cursor: pointer;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .lb-nav:hover { border-color: var(--accent); color: var(--accent); }
+    .lb-nav.prev { left: 20px; } .lb-nav.next { right: 20px; }
+    .lb-nav:disabled { opacity: 0.15; cursor: default; }
+    .lb-counter {
+      position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%);
+      color: #777; font-size: 12px; letter-spacing: 2px;
+      font-family: 'Consolas', monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1 id="site-title">Архив военной техники</h1>
+      <div class="sub" id="site-sub">фото доступны для скачивания</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openSettings()" title="Настройки">⚙</button>
+    </div>
+  </header>
+
+  <nav class="breadcrumbs" id="breadcrumbs"></nav>
+
+  <div class="container">
+    <div id="screen-countries" class="screen active">
+      <div class="list" id="countries-list"></div>
+    </div>
+    <div id="screen-branches" class="screen">
+      <h2 id="branch-title" class="screen-title"></h2>
+      <div class="list" id="branches-list"></div>
+    </div>
+    <div id="screen-items" class="screen">
+      <h2 id="items-title" class="screen-title"></h2>
+      <div class="empty" id="items-empty">Здесь пока нет техники</div>
+      <div class="list" id="items-list"></div>
+    </div>
+  </div>
+
+  <!-- ПАНЕЛЬ НАСТРОЕК -->
+  <div class="overlay" id="overlay" onclick="closeSettings()"></div>
+  <aside class="settings-panel" id="settings-panel">
+    <div class="settings-head">
+      <h2 id="settings-title">Настройки</h2>
+      <button class="settings-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="settings-body">
+
+      <div class="settings-section">
+        <h3 id="lang-label">Язык</h3>
+        <div class="lang-switch">
+          <button class="lang-btn" id="lang-ru" onclick="setLang('ru')">Русский</button>
+          <button class="lang-btn" id="lang-en" onclick="setLang('en')">English</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h3 id="palette-label">Цветовая схема</h3>
+        <div class="palette" id="palette"></div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ЛАЙТБОКС -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-close" onclick="closeLightbox()">✕</button>
+    <button class="lb-nav prev" id="lb-prev" onclick="lbPrev()">‹</button>
+    <button class="lb-nav next" id="lb-next" onclick="lbNext()">›</button>
+    <img id="lb-img" src="" alt="">
+    <div class="lb-title" id="lb-title"></div>
+    <div class="lb-desc" id="lb-desc"></div>
+    <a class="lb-download" id="lb-download" href="" download>Скачать</a>
+    <div class="lb-counter" id="lb-counter"></div>
+  </div>
+
+  <script src="photos.js"></script>
+
+  <script>
+    // === ПЕРЕВОДЫ ===
+    const translations = {
+      ru: {
+        siteTitle: "Архив военной техники",
+        siteSub: "фото доступны для скачивания",
+        home: "Главная",
+        misc: "Разное",
+        empty: "Здесь пока нет техники",
+        download: "Скачать",
+        settings: "Настройки",
+        language: "Язык",
+        palette: "Цветовая схема"
+      },
+      en: {
+        siteTitle: "Military Equipment Archive",
+        siteSub: "photos available for download",
+        home: "Home",
+        misc: "Misc",
+        empty: "No equipment here yet",
+        download: "Download",
+        settings: "Settings",
+        language: "Language",
+        palette: "Color scheme"
+      }
+    };
+
+    // === ПАЛИТРЫ (12 тем) ===
+    const palettes = [
+      { name: "Olive",   bg: "#0f1114", panel: "#171a1f", panel2: "#1d2127", line: "#2a2f37", lineStrong: "#3d444e", text: "#d6d9de", textDim: "#8a919c", accent: "#c9a227", preview: "#c9a227" },
+      { name: "Steel",   bg: "#0e1216", panel: "#161b21", panel2: "#1c2229", line: "#28313a", lineStrong: "#3a4652", text: "#d3d9df", textDim: "#8894a0", accent: "#5b9bd5", preview: "#5b9bd5" },
+      { name: "Crimson", bg: "#120f10", panel: "#1a1517", panel2: "#211a1d", line: "#2e2427", lineStrong: "#463539", text: "#ddd3d5", textDim: "#9a8a8d", accent: "#c0392b", preview: "#c0392b" },
+      { name: "Forest",  bg: "#0f1310", panel: "#161c17", panel2: "#1c241d", line: "#28322a", lineStrong: "#3a483c", text: "#d5dcd6", textDim: "#8c998e", accent: "#5aa469", preview: "#5aa469" },
+      { name: "Amber",   bg: "#13110c", panel: "#1c1912", panel2: "#23201a", line: "#322d22", lineStrong: "#4a4331", text: "#ddd8cc", textDim: "#9a917f", accent: "#e0a020", preview: "#e0a020" },
+      { name: "Night",   bg: "#0b0d14", panel: "#131622", panel2: "#191d2c", line: "#242a3c", lineStrong: "#343c54", text: "#d4d8e4", textDim: "#828aa2", accent: "#7f8fff", preview: "#7f8fff" },
+      { name: "Sepia",   bg: "#14110d", panel: "#1e1a14", panel2: "#26211a", line: "#342d23", lineStrong: "#4d4334", text: "#e0d8cb", textDim: "#a09583", accent: "#b8865b", preview: "#b8865b" },
+      { name: "Ice",     bg: "#f0f3f6", panel: "#ffffff", panel2: "#eef1f4", line: "#d8dde3", lineStrong: "#b8c0c9", text: "#1a1d21", textDim: "#5a616b", accent: "#2c6db0", preview: "#2c6db0" },
+      { name: "Paper",   bg: "#f5f2ec", panel: "#ffffff", panel2: "#f0ede5", line: "#ddd8cc", lineStrong: "#c0b8a5", text: "#2a2620", textDim: "#6b6355", accent: "#8a6d3b", preview: "#8a6d3b" },
+      { name: "Mint",    bg: "#eef4f1", panel: "#ffffff", panel2: "#e8f1ec", line: "#d2ddd6", lineStrong: "#b0c2b8", text: "#1c2a22", textDim: "#5a6b60", accent: "#2e8b57", preview: "#2e8b57" },
+      { name: "Sand",    bg: "#f3efe6", panel: "#ffffff", panel2: "#ece7db", line: "#d9d1c0", lineStrong: "#bdb29b", text: "#2a2519", textDim: "#6b6248", accent: "#c98a2b", preview: "#c98a2b" },
+      { name: "Graphite", bg: "#151515", panel: "#1e1e1e", panel2: "#252525", line: "#333333", lineStrong: "#4a4a4a", text: "#d9d9d9", textDim: "#8f8f8f", accent: "#b0b0b0", preview: "#b0b0b0" }
+    ];
+
+    const countries = [
+      { name: "СССР",    nameEn: "USSR",    flag: "images/flag-sssr.png" },
+      { name: "Россия",  nameEn: "Russia",  flag: "images/flag-russia.png" },
+      { name: "НАТО",    nameEn: "NATO",    flag: "images/flag-nato.png" },
+      { name: "США",     nameEn: "USA",     flag: "images/flag-usa.png" },
+      { name: "Китай",   nameEn: "China",   flag: "images/flag-china.png" },
+      { name: "Африка",  nameEn: "Africa",  flag: "images/flag-africa.png" }
+    ];
+
+    const branches = [
+      { name: "ВМФ", nameEn: "Navy" },
+      { name: "Бронетанковые войска", nameEn: "Armor" },
+      { name: "ВМС", nameEn: "Naval Forces" },
+      { name: "ВВС", nameEn: "Air Force" },
+      { name: "ВКС", nameEn: "Aerospace Forces" },
+      { name: "Спецподразделения", nameEn: "Special Forces" }
+    ];
+
+    let state = { screen: "countries", country: null, branch: null };
+    let lbList = [], lbIndex = 0;
+    let currentLang = "ru";
+    let currentPalette = 0;
+
+    // === ПРИМЕНЕНИЕ ПАЛИТРЫ ===
+    function applyPalette(index) {
+      const p = palettes[index];
+      const root = document.documentElement;
+      root.style.setProperty('--bg', p.bg);
+      root.style.setProperty('--panel', p.panel);
+      root.style.setProperty('--panel-2', p.panel2);
+      root.style.setProperty('--line', p.line);
+      root.style.setProperty('--line-strong', p.lineStrong);
+      root.style.setProperty('--text', p.text);
+      root.style.setProperty('--text-dim', p.textDim);
+      root.style.setProperty('--accent', p.accent);
+      currentPalette = index;
+      document.querySelectorAll('.swatch').forEach((s, i) => {
+        s.classList.toggle('active', i === index);
+      });
+    }
+
+    // === ЯЗЫК ===
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('lang-ru').classList.toggle('active', lang === 'ru');
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      applyLanguage();
+      renderCountries();
+      renderBreadcrumbs();
+      if (state.screen === 'branches' && state.country) openCountry(state.country);
+      if (state.screen === 'items' && state.country && state.branch) openBranch(state.country, state.branch);
+    }
+
+    function applyLanguage() {
+      const t = translations[currentLang];
+      document.getElementById('site-title').textContent = t.siteTitle;
+      document.getElementById('site-sub').textContent = t.siteSub;
+      document.getElementById('settings-title').textContent = t.settings;
+      document.getElementById('lang-label').textContent = t.language;
+      document.getElementById('palette-label').textContent = t.palette;
+      document.getElementById('items-empty').textContent = t.empty;
+      document.getElementById('lb-download').textContent = t.download;
+    }
+
+    function countryName(c) {
+      return currentLang === 'en' ? c.nameEn : c.name;
+    }
+    function branchName(b) {
+      return currentLang === 'en' ? b.nameEn : b.name;
+    }
+
+    // === НАСТРОЙКИ ===
+    function openSettings() {
+      document.getElementById('settings-panel').classList.add('open');
+      document.getElementById('overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeSettings() {
+      document.getElementById('settings-panel').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // === ПАЛИТРА-СЕТКА ===
+    function renderPalette() {
+      const paletteEl = document.getElementById('palette');
+      paletteEl.innerHTML = '';
+      palettes.forEach((p, i) => {
+        const sw = document.createElement('div');
+        sw.className = 'swatch';
+        sw.style.background = p.bg;
+        sw.style.borderColor = p.accent;
+        sw.title = p.name;
+        sw.onclick = () => applyPalette(i);
+        paletteEl.appendChild(sw);
+      });
+    }
+
+    // === ХЛЕБНЫЕ КРОШКИ ===
+    function renderBreadcrumbs() {
+      const bc = document.getElementById('breadcrumbs');
+      bc.innerHTML = '';
+      const t = translations[currentLang];
+      function add(text, onclick, isCurrent) {
+        if (isCurrent) {
+          const span = document.createElement('span');
+          span.className = 'current'; span.textContent = text;
+          bc.appendChild(span);
+        } else {
+          const btn = document.createElement('button');
+          btn.textContent = text; btn.onclick = onclick;
+          bc.appendChild(btn);
+        }
+        const sep = document.createElement('span');
+        sep.className = 'sep'; sep.textContent = '/';
+        bc.appendChild(sep);
+      }
+      add(t.home, () => showScreen('countries'), state.screen === 'countries');
+      if (state.country) {
+        const c = countries.find(x => x.name === state.country);
+        const cn = state.country === 'Разное' ? t.misc : (c ? countryName(c) : state.country);
+        add(cn, () => openCountry(state.country), state.screen === 'branches');
+      }
+      if (state.branch) {
+        const b = branches.find(x => x.name === state.branch);
+        add(b ? branchName(b) : state.branch, null, true);
+      } else if (bc.lastChild && bc.lastChild.className === 'sep') {
+        bc.removeChild(bc.lastChild);
+      }
+    }
+
+    // === СПИСОК СТРАН ===
+    function renderCountries() {
+      const list = document.getElementById('countries-list');
+      list.innerHTML = '';
+      const t = translations[currentLang];
+      countries.forEach(c => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.innerHTML = `
+          <img class="row-img" src="${c.flag}" alt="Флаг: ${countryName(c)}">
+          <div class="row-label">${countryName(c)}</div>
+        `;
+        row.onclick = () => openCountry(c.name);
+        list.appendChild(row);
+      });
+      const misc = document.createElement('div');
+      misc.className = 'row misc';
+      misc.innerHTML = `<div class="row-label">${t.misc}</div>`;
+      misc.onclick = () => openCountry('Разное');
+      list.appendChild(misc);
+    }
+
+    function openCountry(country) {
+      state.country = country; state.branch = null;
+      const c = countries.find(x => x.name === country);
+      const t = translations[currentLang];
+      const title = country === 'Разное' ? t.misc : (c ? countryName(c) : country);
+      document.getElementById('branch-title').textContent = title;
+
+      const list = document.getElementById('branches-list');
+      list.innerHTML = '';
+      branches.forEach(b => {
+        const row = document.createElement('div');
+        row.className = 'row branch-row';
+        row.innerHTML = `<div class="row-label">${branchName(b)}</div>`;
+        row.onclick = () => openBranch(country, b.name);
+        list.appendChild(row);
+      });
+      showScreen('branches');
+    }
+
+    function openBranch(country, branch) {
+      state.country = country; state.branch = branch;
+      const c = countries.find(x => x.name === country);
+      const b = branches.find(x => x.name === branch);
+      const t = translations[currentLang];
+      const cName = country === 'Разное' ? t.misc : (c ? countryName(c) : country);
+      const bName = b ? branchName(b) : branch;
+      document.getElementById('items-title').textContent = cName + " / " + bName;
+
+      const key = country + "|" + branch;
+      const listData = (typeof items !== 'undefined' && items[key]) ? items[key] : [];
+      const list = document.getElementById('items-list');
+      const empty = document.getElementById('items-empty');
+      list.innerHTML = '';
+
+      if (listData.length === 0) {
+        empty.style.display = 'block';
+        list.style.display = 'none';
+      } else {
+        empty.style.display = 'none';
+        list.style.display = 'block';
+        listData.forEach((item, idx) => {
+          const row = document.createElement('div');
+          row.className = 'row tech-row';
+          row.innerHTML = `
+            <img class="tech-thumb" src="${item.src}" alt="${item.title}">
+            <div class="tech-info">
+              <h3>${item.title}</h3>
+              <div class="desc">${item.desc || ''}</div>
+            </div>
+            <div class="tech-actions">
+              <a class="download-btn" href="${item.src}" download>${t.download}</a>
+            </div>
+          `;
+          row.querySelector('.tech-thumb').onclick = () => openLightbox(listData, idx);
+          list.appendChild(row);
+        });
+      }
+      showScreen('items');
+    }
+
+    function showScreen(name) {
+      state.screen = name;
+      if (name === 'countries') { state.country = null; state.branch = null; }
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + name).classList.add('active');
+      renderBreadcrumbs();
+      window.scrollTo(0, 0);
+    }
+
+    function openLightbox(list, index) {
+      lbList = list; lbIndex = index; updateLightbox();
+      document.getElementById('lightbox').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+    function updateLightbox() {
+      const item = lbList[lbIndex];
+      const t = translations[currentLang];
+      document.getElementById('lb-img').src = item.src;
+      document.getElementById('lb-img').alt = item.title;
+      document.getElementById('lb-title').textContent = item.title;
+      document.getElementById('lb-desc').textContent = item.desc || '';
+      document.getElementById('lb-download').href = item.src;
+      document.getElementById('lb-download').textContent = t.download;
+      document.getElementById('lb-counter').textContent = (lbIndex + 1) + " / " + lbList.length;
+      document.getElementById('lb-prev').disabled = lbIndex === 0;
+      document.getElementById('lb-next').disabled = lbIndex === lbList.length - 1;
+    }
+    function lbPrev() { if (lbIndex > 0) { lbIndex--; updateLightbox(); } }
+    function lbNext() { if (lbIndex < lbList.length - 1) { lbIndex++; updateLightbox(); } }
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('lightbox').addEventListener('click', (e) => {
+      if (e.target.id === 'lightbox') closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('lightbox').classList.contains('open')) closeLightbox();
+        else if (document.getElementById('settings-panel').classList.contains('open')) closeSettings();
+      }
+      if (!document.getElementById('lightbox').classList.contains('open')) return;
+      if (e.key === 'ArrowLeft') lbPrev();
+      if (e.key === 'ArrowRight') lbNext();
+    });
+
+    // === СТАРТ ===
+    renderPalette();
+    applyPalette(0);
+    setLang('ru');
+    renderCountries();
+    renderBreadcrumbs();
+  </script>
+
+</body>
+</html>
